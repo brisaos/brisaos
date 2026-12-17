@@ -132,18 +132,25 @@ static void test_file_ops_utils(void) {
     assert(run_util("./build/rm", rm_argv, NULL, 0) == 0);
     assert(stat(tmpdir, &st) < 0);
 
-    /* Test rmdir -p on a fresh tree */
+    /* Remove several directories in one call. */
     assert(mkdir(tmpdir, 0755) == 0);
     snprintf(sub, sizeof(sub), "%s/x/y", tmpdir);
     char *mk2_argv[] = {"mkdir", "-p", sub, NULL};
     assert(run_util("./build/mkdir", mk2_argv, NULL, 0) == 0);
-    char *rmd_argv[] = {"rmdir", "-p", sub, NULL};
-    /* rmdir -p removes sub, x, tmpdir (or fails at /tmp if it reaches /tmp; use single level) */
     char one_sub[512];
     snprintf(one_sub, sizeof(one_sub), "%s/x", tmpdir);
     char *rm_y[] = {"rmdir", sub, one_sub, tmpdir, NULL};
-    (void)rmd_argv;
     assert(run_util("./build/rmdir", rm_y, NULL, 0) == 0);
+
+    /* A relative tree keeps rmdir -p from walking up into /tmp. */
+    char tree[] = "brisa_rmdir_XXXXXX";
+    assert(mkdtemp(tree) != NULL);
+    snprintf(sub, sizeof(sub), "%s/x/y", tree);
+    assert(run_util("./build/mkdir", mk2_argv, NULL, 0) == 0);
+    snprintf(sub, sizeof(sub), "%s//x///y/", tree);
+    char *rmd_argv[] = {"rmdir", "-p", sub, NULL};
+    assert(run_util("./build/rmdir", rmd_argv, NULL, 0) == 0);
+    assert(stat(tree, &st) < 0);
 }
 
 static void test_sys_and_proc_utils(void) {

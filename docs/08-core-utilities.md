@@ -20,7 +20,7 @@ Per [ADR 0003](decisions/0003-c-library.md) and [ADR 0004](decisions/0004-core-u
 | `ls` | [`ls.c`](../src/utils/ls.c) | `ls [-a] [-l] [-1] [PATH...]`: sorted listing; directories end in `/`, `-l` prints mode/links/size |
 | `cat` | [`cat.c`](../src/utils/cat.c) | `cat [-n] [FILE...]`: prints files or `stdin` (`-`), `-n` numbers output lines |
 | `mkdir` | [`mkdir.c`](../src/utils/mkdir.c) | `mkdir [-p] [-m MODE] DIR...`: creates directories (`-p` creates parents) |
-| `rmdir` | [`rmdir.c`](../src/utils/rmdir.c) | `rmdir [-p] DIR...`: removes empty directories (`-p` removes empty parents) |
+| `rmdir` | [`rmdir.c`](../src/utils/rmdir.c) | `rmdir [-p] DIR...`: removes empty directories (`-p` removes each empty parent once, even with repeated slashes) |
 | `rm` | [`rm.c`](../src/utils/rm.c) | `rm [-r\|-R] [-f] PATH...`: removes files or recursive directory trees |
 | `cp` | [`cp.c`](../src/utils/cp.c) | `cp [-r\|-R] [-f] SRC... DST`: copies files, symlinks, and directories |
 | `mv` | [`mv.c`](../src/utils/mv.c) | `mv [-f] SRC... DST`: `rename()` with cross-filesystem copy+unlink fallback (`EXDEV`) |

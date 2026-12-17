@@ -145,7 +145,7 @@ Bugs discovered during BrisaOS development and testing.
 | BUG-029 | [#60](https://github.com/brisaos/brisaos/issues/60) | Core utilities | ls -l: file types, special bits and symlink targets are missing | low | Reproduced | Open |
 | BUG-030 | [#61](https://github.com/brisaos/brisaos/issues/61) | Core utilities | kill: out-of-range PIDs are truncated to 32 bits and signal another process | high | Reproduced | Open |
 | BUG-031 | [#62](https://github.com/brisaos/brisaos/issues/62) | Core utilities | rm -rf . deletes the directory contents instead of refusing | medium | Reproduced | Open |
-| BUG-032 | [#63](https://github.com/brisaos/brisaos/issues/63) | Core utilities | rmdir -p: repeated slashes cause a spurious failure | low | Reproduced | Open |
+| BUG-032 | [#63](https://github.com/brisaos/brisaos/issues/63) | Core utilities | rmdir -p: repeated slashes cause a spurious failure | low | Reproduced | Fixed |
 | BUG-033 | [#64](https://github.com/brisaos/brisaos/issues/64) | Core utilities | sleep: very large durations return immediately | low | Reproduced | Open |
 | BUG-034 | [#65](https://github.com/brisaos/brisaos/issues/65) | Core utilities | du: hard-linked files are counted more than once | low | Reproduced | Open |
 | BUG-035 | [#66](https://github.com/brisaos/brisaos/issues/66) | Core utilities | loadkeys: keymap path is truncated to 63 characters | low | Code review | Open |

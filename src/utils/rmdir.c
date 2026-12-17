@@ -24,6 +24,9 @@ static int rmdir_parents(const char *path) {
             return 1;
         }
         char *slash = strrchr(copy, '/');
+        while (slash && slash > copy && slash[-1] == '/') {
+            slash--;
+        }
         if (!slash || slash == copy) {
             break;
         }
