@@ -184,7 +184,7 @@ Bugs discovered during BrisaOS development and testing.
 | BUG-068 | [#100](https://github.com/brisaos/brisaos/issues/100) | UI toolkit | UI: multiline TextBox does not scroll | medium | Code review | Open |
 | BUG-069 | [#101](https://github.com/brisaos/brisaos/issues/101) | UI toolkit | UI: long drop-down lists and context menus cannot be scrolled | medium | Code review | Open |
 | BUG-070 | [#102](https://github.com/brisaos/brisaos/issues/102) | UI toolkit | UI: TreeView does not scroll to the selected node | medium | Code review | Open |
-| BUG-071 | [#103](https://github.com/brisaos/brisaos/issues/103) | Desktop shell | Desktop shell dies when a notification client disconnects early | high | Reproduced | Open |
+| BUG-071 | [#103](https://github.com/brisaos/brisaos/issues/103) | Desktop shell | Desktop shell dies when a notification client disconnects early | high | Reproduced | Fixed |
 | BUG-072 | [#104](https://github.com/brisaos/brisaos/issues/104) | Desktop shell | Desktop shell freezes while waiting for netd or a slow notification client | medium | Code review | Open |
 | BUG-073 | [#105](https://github.com/brisaos/brisaos/issues/105) | Desktop shell | Notifications: visible critical notifications can be dropped from a full history | low | Code review | Open |
 | BUG-074 | [#106](https://github.com/brisaos/brisaos/issues/106) | Desktop shell | notify-send: default socket path does not match the server | medium | Code review | Open |

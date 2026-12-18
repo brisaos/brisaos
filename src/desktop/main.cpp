@@ -68,6 +68,7 @@ bool launch_command(const char *cmd, bool verbose) {
         sigset_t empty;
         sigemptyset(&empty);
         sigprocmask(SIG_SETMASK, &empty, nullptr);
+        signal(SIGPIPE, SIG_DFL);
         setsid();
         execl("/bin/sh", "sh", "-c", cmd, static_cast<char *>(nullptr));
         _exit(127);
@@ -360,6 +361,9 @@ int main(int argc, char **argv) {
     if (init_lang) {
         ui::i18n().set_locale(init_lang);
     }
+
+    /* Disconnected notification or control peers must not kill desktop-shell with SIGPIPE. */
+    signal(SIGPIPE, SIG_IGN);
 
     sigset_t mask;
     sigemptyset(&mask);

@@ -27,6 +27,7 @@
 #include <assert.h>
 #include <linux/input-event-codes.h>
 #include <poll.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1581,6 +1582,50 @@ void test_notifications_and_center() {
     close(cfd);
     assert(rn > 0 && strncmp(resp, "OK ", 3) == 0);
     assert(store.count() == 5);
+
+    /* Early client disconnect must not kill NotifyServer with SIGPIPE even with SIG_DFL. */
+    pid_t sp_child = fork();
+    assert(sp_child >= 0);
+    if (sp_child == 0) {
+        signal(SIGPIPE, SIG_DFL);
+        char sp_sock[96];
+        snprintf(sp_sock, sizeof(sp_sock), "%s/notify-sp.sock", tmp_dir);
+        desktop::NotificationStore child_store;
+        desktop::NotifyServer child_srv;
+        if (!child_srv.listen(sp_sock)) _exit(1);
+
+        struct sockaddr_un sp_addr{};
+        sp_addr.sun_family = AF_UNIX;
+        snprintf(sp_addr.sun_path, sizeof(sp_addr.sun_path), "%s", sp_sock);
+
+        int early = socket(AF_UNIX, SOCK_STREAM, 0);
+        if (early < 0) _exit(2);
+        if (connect(early, reinterpret_cast<struct sockaddr *>(&sp_addr), sizeof(sp_addr)) != 0) {
+            _exit(3);
+        }
+        if (write(early, "LIST\n", 5) != 5) _exit(4);
+        close(early);
+
+        if (child_srv.handle_readable(child_store, 6500) != 1) _exit(5);
+
+        /* Follow-up client must still get a valid reply after the failed write. */
+        int follow = socket(AF_UNIX, SOCK_STREAM, 0);
+        if (follow < 0) _exit(6);
+        if (connect(follow, reinterpret_cast<struct sockaddr *>(&sp_addr), sizeof(sp_addr)) != 0) {
+            _exit(7);
+        }
+        if (write(follow, "COUNT\n", 6) != 6) _exit(8);
+        if (child_srv.handle_readable(child_store, 6600) != 1) _exit(9);
+        char fresp[64] = {};
+        ssize_t fn = read(follow, fresp, sizeof(fresp) - 1);
+        close(follow);
+        child_srv.close();
+        if (fn <= 0 || strcmp(fresp, "OK 0 0\n") != 0) _exit(10);
+        _exit(0);
+    }
+    int sp_status = 0;
+    assert(waitpid(sp_child, &sp_status, 0) == sp_child);
+    assert(WIFEXITED(sp_status) && WEXITSTATUS(sp_status) == 0);
 
     /* 3. ToastPopupView & NotificationCenterView rendering & interaction. */
     ui::WidgetHost toast_host;

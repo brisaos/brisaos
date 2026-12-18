@@ -220,6 +220,12 @@ wait_log_since "$MARK" "[OK] desktop-shell: toast open count=1" "$STEP_TIMEOUT"
 wait_log_since "$MARK" "shm commit 340x84" "$STEP_TIMEOUT"
 echo "[PASS] notify-send displayed bottom-right toast popup (340x84)"
 
+# 2d2. Verify desktop-shell ignores SIGPIPE (bit 12 = 0x1000 in /proc/<pid>/status SigIgn).
+MARK=$(wc -c < "$LOG")
+printf '(set -- $(grep "^SigIgn:" /proc/%s/status); echo ds_sigpipe_$(( (16#$2 & 0x1000) != 0 )))\n' "$DS_PID" >&"$QIN"
+wait_log_since "$MARK" "ds_sigpipe_1" "$STEP_TIMEOUT"
+echo "[PASS] desktop-shell ignores SIGPIPE"
+
 # 2e. Press Win+L to lock session via ext-session-lock-v1, then Enter to unlock.
 MARK=$(wc -c < "$LOG")
 mon_cmds "sendkey meta_l-l"
