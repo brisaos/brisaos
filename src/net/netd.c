@@ -389,6 +389,8 @@ int main(void) {
     sa.sa_handler = handle_sigchld;
     sa.sa_flags = SA_NOCLDSTOP;
     sigaction(SIGCHLD, &sa, NULL);
+    /* Disconnected control clients must not kill netd with SIGPIPE */
+    signal(SIGPIPE, SIG_IGN);
 
     int nl_fd = nl_open_route();
     int ev_fd = open_netlink_events();
