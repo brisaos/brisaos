@@ -231,6 +231,80 @@ void test_scrollview_clip_wheel_and_hit_test() {
     free(fb);
 }
 
+void test_remove_child_clears_host_refs() {
+    ui::WidgetHost host;
+    auto *root = new ui::Column();
+
+    /* 1. Removing a direct child that is hovered, captured, and focused clears all host refs. */
+    auto *direct = new ColorBlock(gfx::Color::rgb(200, 50, 50), 100, 40);
+    direct->set_focusable(true);
+    auto *sibling = new ColorBlock(gfx::Color::rgb(50, 200, 50), 100, 40);
+    sibling->set_focusable(true);
+    root->add_child(direct);
+    root->add_child(sibling);
+    host.set_root(root, true);
+    host.layout(200, 200);
+
+    ui::PointerEvent down{};
+    down.kind = ui::PointerEventKind::Down;
+    down.button = ui::MouseButton::Left;
+    down.x = direct->bounds().x + 10;
+    down.y = direct->bounds().y + 10;
+    assert(host.dispatch_pointer(down));
+    assert(host.hovered() == direct && direct->hovered());
+    assert(host.captured() == direct);
+    assert(host.focused() == direct && direct->focused());
+
+    assert(root->remove_child(direct) == direct);
+    assert(host.hovered() == nullptr);
+    assert(host.captured() == nullptr);
+    assert(host.focused() == nullptr);
+    assert(!direct->hovered() && !direct->focused() && !direct->focus_visible());
+    assert(direct->host() == nullptr && direct->parent() == nullptr);
+    delete direct;
+
+    /* Subsequent pointer/key dispatch must not touch freed memory. */
+    ui::PointerEvent up = down;
+    up.kind = ui::PointerEventKind::Up;
+    host.dispatch_pointer(up);
+    ui::KeyEvent ke{};
+    ke.kind = ui::KeyEventKind::Down;
+    ke.keycode = 28;
+    host.dispatch_key(ke);
+
+    /* 2. Removing a container clears host refs held by a nested descendant, leaving siblings intact. */
+    auto *box = new ui::Box();
+    auto *nested = new ColorBlock(gfx::Color::rgb(50, 50, 200), 100, 40);
+    nested->set_focusable(true);
+    box->add_child(nested);
+    root->add_child(box);
+    host.layout(200, 200);
+
+    down.x = nested->bounds().x + 10;
+    down.y = nested->bounds().y + 10;
+    assert(host.dispatch_pointer(down));
+    assert(host.hovered() == nested && host.captured() == nested && host.focused() == nested);
+
+    assert(root->remove_child(box) == box);
+    assert(host.hovered() == nullptr && host.captured() == nullptr && host.focused() == nullptr);
+    assert(!nested->hovered() && !nested->focused() && nested->host() == nullptr);
+    delete box;
+
+    /* 3. Removing an unrelated child preserves hover/capture/focus on the active sibling. */
+    auto *extra = new ColorBlock(gfx::Color::rgb(80, 80, 80), 100, 40);
+    root->add_child(extra);
+    host.layout(200, 200);
+
+    down.x = sibling->bounds().x + 10;
+    down.y = sibling->bounds().y + 10;
+    assert(host.dispatch_pointer(down));
+    assert(host.hovered() == sibling && host.captured() == sibling && host.focused() == sibling);
+
+    assert(root->remove_child(extra) == extra);
+    delete extra;
+    assert(host.hovered() == sibling && host.captured() == sibling && host.focused() == sibling);
+}
+
 } // namespace
 
 int main() {
@@ -238,6 +312,7 @@ int main() {
     test_grid_tracks_and_spans();
     test_box_padding_alignment();
     test_scrollview_clip_wheel_and_hit_test();
+    test_remove_child_clears_host_refs();
     printf("[PASS] test_ui_layout\n");
     return 0;
 }
