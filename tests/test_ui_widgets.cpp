@@ -311,6 +311,28 @@ void test_views_and_overlays() {
     host.layout(400, 480);
     press_key(host, KEY_ENTER);
     assert(!dlg.is_open() && dlg_res == ui::DialogResult::Primary);
+
+    /* Replacing Dialog custom body (remove_child + delete) clears host hover/capture/focus. */
+    auto *body1 = new ui::Button("Replace me");
+    dlg.set_content(body1);
+    dlg.show(&host);
+    host.layout(400, 480);
+    ui::PointerEvent dlg_down{};
+    dlg_down.kind = ui::PointerEventKind::Down;
+    dlg_down.button = ui::MouseButton::Left;
+    dlg_down.x = body1->bounds().x + body1->bounds().w / 2;
+    dlg_down.y = body1->bounds().y + body1->bounds().h / 2;
+    assert(host.dispatch_pointer(dlg_down));
+    assert(host.hovered() == body1 && host.captured() == body1 && host.focused() == body1);
+
+    auto *body2 = new ui::Button("Replacement");
+    dlg.set_content(body2);
+    assert(host.hovered() == nullptr && host.captured() == nullptr && host.focused() == nullptr);
+    ui::PointerEvent dlg_up = dlg_down;
+    dlg_up.kind = ui::PointerEventKind::Up;
+    host.dispatch_pointer(dlg_up);
+    press_key(host, KEY_ESC);
+    assert(!dlg.is_open());
 }
 
 } // namespace

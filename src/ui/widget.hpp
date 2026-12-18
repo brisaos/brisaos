@@ -306,7 +306,7 @@ class WidgetHost {
     bool has_modal_overlay() const;
     Widget *focus_scope_root() const;
 
-    /* Called when a widget is destroyed to clear dangling hover/focus/capture references. */
+    /* Called when a widget subtree is detached or destroyed to clear dangling references. */
     void notify_widget_destroyed(Widget *w);
 
     Callback<void(gfx::Rect)> on_damage;

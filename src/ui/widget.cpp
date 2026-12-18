@@ -194,6 +194,9 @@ Widget *Widget::remove_child(Widget *child) {
     for (size_t i = 0; i < children_.size(); i++) {
         if (children_[i] == child) {
             children_.erase(i);
+            if (child->host_) {
+                child->host_->notify_widget_destroyed(child);
+            }
             child->parent_ = nullptr;
             child->set_host_recursive(nullptr);
             invalidate_layout();
@@ -867,13 +870,21 @@ void WidgetHost::notify_widget_destroyed(Widget *w) {
     if (!w) {
         return;
     }
-    if (hovered_ == w) hovered_ = nullptr;
-    if (captured_ == w) captured_ = nullptr;
-    if (focused_ == w) focused_ = nullptr;
-    for (size_t i = 0; i < overlays_.size(); i++) {
-        if (overlays_[i].widget == w) {
-            overlays_.erase(i);
-            break;
+    if (hovered_ && is_descendant_of(hovered_, w)) {
+        hovered_->hovered_ = false;
+        hovered_ = nullptr;
+    }
+    if (captured_ && is_descendant_of(captured_, w)) {
+        captured_ = nullptr;
+    }
+    if (focused_ && is_descendant_of(focused_, w)) {
+        focused_->focused_ = false;
+        focused_->focus_visible_ = false;
+        focused_ = nullptr;
+    }
+    for (size_t i = overlays_.size(); i > 0; i--) {
+        if (is_descendant_of(overlays_[i - 1].widget, w)) {
+            overlays_.erase(i - 1);
         }
     }
 }

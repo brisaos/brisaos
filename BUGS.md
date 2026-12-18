@@ -178,7 +178,7 @@ Bugs discovered during BrisaOS development and testing.
 | BUG-062 | [#94](https://github.com/brisaos/brisaos/issues/94) | Compositor | Keyboard: NumLock has no effect in Wayland applications | medium | Code review | Open |
 | BUG-063 | [#95](https://github.com/brisaos/brisaos/issues/95) | Compositor | Keyboard: Print, Pause, Menu and media keys are missing from the keymap | medium | Code review | Open |
 | BUG-064 | [#96](https://github.com/brisaos/brisaos/issues/96) | Compositor | Keyboard: Right Alt does not work as Alt on the US layout | low | Code review | Open |
-| BUG-065 | [#97](https://github.com/brisaos/brisaos/issues/97) | UI toolkit | UI: removing a widget leaves dangling pointers in WidgetHost | high | Reproduced | Open |
+| BUG-065 | [#97](https://github.com/brisaos/brisaos/issues/97) | UI toolkit | UI: removing a widget leaves dangling pointers in WidgetHost | high | Reproduced | Fixed |
 | BUG-066 | [#98](https://github.com/brisaos/brisaos/issues/98) | UI toolkit | UI: pointer capture survives closing a panel, so the next click goes to the wrong widget | high | Reproduced | Open |
 | BUG-067 | [#99](https://github.com/brisaos/brisaos/issues/99) | UI toolkit | UI: keypad Enter does not activate most controls | medium | Reproduced | Open |
 | BUG-068 | [#100](https://github.com/brisaos/brisaos/issues/100) | UI toolkit | UI: multiline TextBox does not scroll | medium | Code review | Open |
