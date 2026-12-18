@@ -158,7 +158,7 @@ Bugs discovered during BrisaOS development and testing.
 | BUG-042 | [#74](https://github.com/brisaos/brisaos/issues/74) | devd | devd: change uevents are ignored, so media changes are not detected | medium | Code review | Open |
 | BUG-043 | [#75](https://github.com/brisaos/brisaos/issues/75) | devd | devd: invalid lines in devd.rules are ignored without a message | low | Code review | Open |
 | BUG-044 | [#76](https://github.com/brisaos/brisaos/issues/76) | Networking | netd: one idle client blocks the whole daemon | high | Reproduced | Open |
-| BUG-045 | [#77](https://github.com/brisaos/brisaos/issues/77) | Networking | netd: dies with SIGPIPE when a client disconnects early | high | Reproduced | Open |
+| BUG-045 | [#77](https://github.com/brisaos/brisaos/issues/77) | Networking | netd: dies with SIGPIPE when a client disconnects early | high | Reproduced | Fixed |
 | BUG-046 | [#78](https://github.com/brisaos/brisaos/issues/78) | Networking | dhcpc: lease renewal reads an uninitialised struct | high | Code review | Open |
 | BUG-047 | [#79](https://github.com/brisaos/brisaos/issues/79) | Networking | dhcpc: address stays configured after the lease expires | medium | Code review | Open |
 | BUG-048 | [#80](https://github.com/brisaos/brisaos/issues/80) | Networking | dhcpc: applying a lease deletes other IPv4 addresses on the interface | low | Code review | Open |

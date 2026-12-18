@@ -81,7 +81,7 @@ Per [ADR 0007](decisions/0007-dhcp-client.md), BrisaOS implements its own minima
 - Computes per-interface state (`down`, `no-carrier`, `configuring`, `online`) in [`src/net/netstate.c`](../src/net/netstate.c) and publishes atomic state files for future desktop/Settings components:
   * `/run/net/state`: global `connectivity=online|offline` and summary table.
   * `/run/net/<iface>`: `key=value` fields (`iface`, `type`, `state`, `link`, `carrier`, `mtu`, `mac`, `ip`, `gateway`, `dns`).
-- Serves control commands (`STATUS`, `UP <iface>`, `DOWN <iface>`, `RENEW <iface>`) over the Unix stream socket `/run/net/ctl` (accepted with `SOCK_CLOEXEC` so spawned `dhcpc` children do not hold client sockets open; see [BUG-008](../BUGS.md)).
+- Ignores `SIGPIPE` and serves control commands (`STATUS`, `UP <iface>`, `DOWN <iface>`, `RENEW <iface>`) over the Unix stream socket `/run/net/ctl` (accepted with `SOCK_CLOEXEC` so spawned `dhcpc` children do not hold client sockets open; see [BUG-008](../BUGS.md) and [BUG-045](../BUGS.md)), so a client that disconnects early cannot terminate the daemon.
 - [`src/net/netctl.c`](../src/net/netctl.c) (`/bin/netctl`) provides the CLI interface (`netctl status`, `netctl up IFACE`, `netctl down IFACE`, `netctl renew IFACE`).
 
 ---

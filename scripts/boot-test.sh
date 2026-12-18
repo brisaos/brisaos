@@ -248,6 +248,7 @@ check_command "fetch -o /tmp/hello.txt http://10.0.2.2:$HTTP_PORT/hello.txt && c
 check_command "fetch -o /tmp/ca.pem http://10.0.2.2:$HTTP_PORT/cert.pem && fetch -C /tmp/ca.pem -o /tmp/https.txt https://10.0.2.2:$HTTPS_PORT/hello.txt && cat /tmp/https.txt" "brisa_http_ok"
 check_command "fetch -o /tmp/bad.txt https://10.0.2.2:$HTTPS_PORT/hello.txt || echo tls_verify_rejected" "tls_verify_rejected"
 check_command "netctl status" "connectivity=online"
+check_command '(set -- $(grep "^SigIgn:" /proc/$(cat /run/netd.pid)/status); echo sigpipe_$(( (16#$2 & 0x1000) != 0 )))' "sigpipe_1"
 check_command "cat /run/net/eth0" "state=online"
 check_command "netctl down eth0 && netctl status" "connectivity=offline"
 check_command "netctl up eth0 && sleep 2 && netctl status" "connectivity=online"
