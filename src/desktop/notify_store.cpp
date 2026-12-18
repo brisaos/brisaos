@@ -328,7 +328,7 @@ size_t NotifyServer::handle_readable(NotificationStore &store, uint64_t now_ms) 
         }
         req[total] = '\0';
         ui::String resp = execute_line(req, store, now_ms);
-        ssize_t wr = write(cfd, resp.c_str(), resp.size());
+        ssize_t wr = send(cfd, resp.c_str(), resp.size(), MSG_NOSIGNAL);
         (void)wr;
         ::close(cfd);
         handled++;

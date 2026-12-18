@@ -61,7 +61,7 @@ This document describes BrisaOS's Windows 11-inspired desktop shell (roadmap Pha
 
 - **Minute-aligned clock timer:** [`src/desktop/main.cpp`](../src/desktop/main.cpp) arms a `timerfd` for `ms_until_next_minute()` and repeats every `60,000 ms`, updating both `TaskbarView` and `SessionLockClient` without a 1 Hz polling wake.
 - **Demand-driven toast expiration:** `sync_notifications()` arms a single one-shot timer for the earliest `expire_ms` across active toasts and cancels it when no timed toasts remain.
-- **Child launching & reaping:** launching an app forks, clears blocked signals, starts a new session (`setsid()`), and runs `/bin/sh -c <cmd>`. `SIGCHLD` is monitored through `signalfd` so exited applications are reaped via `waitpid(-1, ..., WNOHANG)` with zero zombies.
+- **Child launching, signals & reaping:** `desktop-shell` ignores `SIGPIPE` at startup so abruptly disconnected socket peers cannot terminate the shell ([BUG-071](../BUGS.md)). Launching an app forks, clears blocked signals, restores `SIGPIPE` to `SIG_DFL`, starts a new session (`setsid()`), and runs `/bin/sh -c <cmd>`. `SIGCHLD` is monitored through `signalfd` so exited applications are reaped via `waitpid(-1, ..., WNOHANG)` with zero zombies.
 
 ---
 
@@ -156,7 +156,7 @@ The compositor intercepts desktop-wide shortcuts in [`src/compositor/compositor.
 ## Notifications (`notify_store.hpp`, `notify_ui.hpp`, `notify-send`)
 
 - **`NotificationStore` ([`src/desktop/notify_store.hpp`](../src/desktop/notify_store.hpp)):** keeps up to `64` notifications (`MAX_HISTORY`) with `Low`/`Normal`/`Critical` urgency, unread tracking, Do Not Disturb (`dnd` suppresses popups while retaining history), and `5000 ms` default auto-dismiss (`0` disables auto-dismiss).
-- **`NotifyServer` & `/bin/notify-send`:** listens on a non-blocking `AF_UNIX` stream socket at `$XDG_RUNTIME_DIR/notify.sock` (mode `0600`, fallback `/tmp/brisa-notify.sock`) accepting line-oriented commands:
+- **`NotifyServer` & `/bin/notify-send`:** listens on a non-blocking `AF_UNIX` stream socket at `$XDG_RUNTIME_DIR/notify.sock` (mode `0600`, fallback `/tmp/brisa-notify.sock`), writing replies with `MSG_NOSIGNAL` so clients that disconnect early cannot trigger `SIGPIPE` ([BUG-071](../BUGS.md)), accepting line-oriented commands:
   - `NOTIFY <low|normal|critical> <timeout_ms> <app>\t<icon>\t<summary>\t<body>` → `OK <id>`
   - `CLOSE <id>` → `OK` / `ERR not_found`
   - `CLEAR` → `OK`

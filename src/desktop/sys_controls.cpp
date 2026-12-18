@@ -91,7 +91,7 @@ bool SystemControls::send_net_cmd(const char *cmd, ui::String *out_resp) const {
         return false;
     }
     size_t len = strlen(cmd);
-    if (write(fd, cmd, len) != static_cast<ssize_t>(len)) {
+    if (send(fd, cmd, len, MSG_NOSIGNAL) != static_cast<ssize_t>(len)) {
         close(fd);
         return false;
     }
