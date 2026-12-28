@@ -240,7 +240,7 @@ bool ContextMenu::on_key(const KeyEvent &ev) {
         move_highlight(-1);
         return true;
     }
-    if (ev.keycode == KEY_ENTER || ev.keycode == KEY_SPACE) {
+    if (ev.keycode == KEY_ENTER || ev.keycode == KEY_KPENTER || ev.keycode == KEY_SPACE) {
         if (hovered_idx_ >= 0) {
             trigger_item(hovered_idx_);
         }
@@ -406,7 +406,7 @@ bool MenuBar::on_key(const KeyEvent &ev) {
         invalidate();
         return true;
     }
-    if (ev.keycode == KEY_ENTER || ev.keycode == KEY_SPACE || ev.keycode == KEY_DOWN) {
+    if (ev.keycode == KEY_ENTER || ev.keycode == KEY_KPENTER || ev.keycode == KEY_SPACE || ev.keycode == KEY_DOWN) {
         open_menu(hovered_idx_ >= 0 ? hovered_idx_ : 0);
         return true;
     }

@@ -935,7 +935,7 @@ bool CheckBox::on_key(const KeyEvent &ev) {
     if (!effectively_enabled() || ev.kind != KeyEventKind::Down) {
         return false;
     }
-    if (ev.keycode == KEY_SPACE || ev.keycode == KEY_ENTER) {
+    if (ev.keycode == KEY_SPACE || ev.keycode == KEY_ENTER || ev.keycode == KEY_KPENTER) {
         toggle();
         return true;
     }
@@ -1149,7 +1149,7 @@ bool RadioButton::on_key(const KeyEvent &ev) {
     if (!effectively_enabled() || ev.kind != KeyEventKind::Down) {
         return false;
     }
-    if (ev.keycode == KEY_SPACE || ev.keycode == KEY_ENTER) {
+    if (ev.keycode == KEY_SPACE || ev.keycode == KEY_ENTER || ev.keycode == KEY_KPENTER) {
         set_selected(true);
         return true;
     }
@@ -1282,7 +1282,7 @@ bool ToggleSwitch::on_key(const KeyEvent &ev) {
     if (!effectively_enabled() || ev.kind != KeyEventKind::Down) {
         return false;
     }
-    if (ev.keycode == KEY_SPACE || ev.keycode == KEY_ENTER) {
+    if (ev.keycode == KEY_SPACE || ev.keycode == KEY_ENTER || ev.keycode == KEY_KPENTER) {
         toggle();
         return true;
     }

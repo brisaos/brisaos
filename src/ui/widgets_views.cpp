@@ -140,7 +140,7 @@ class ComboBox::DropdownOverlay : public Widget {
             set_hovered((cur - 1 + n) % n);
             return true;
         }
-        if (ev.keycode == KEY_ENTER || ev.keycode == KEY_SPACE) {
+        if (ev.keycode == KEY_ENTER || ev.keycode == KEY_KPENTER || ev.keycode == KEY_SPACE) {
             if (hovered_idx_ >= 0 && hovered_idx_ < n) {
                 owner_->set_selected_index(hovered_idx_);
             }
@@ -292,7 +292,7 @@ bool ComboBox::on_key(const KeyEvent &ev) {
     if (open_ && overlay_) {
         return overlay_->on_key(ev);
     }
-    if (ev.keycode == KEY_SPACE || ev.keycode == KEY_ENTER ||
+    if (ev.keycode == KEY_SPACE || ev.keycode == KEY_ENTER || ev.keycode == KEY_KPENTER ||
         ((ev.modifiers & MOD_ALT) && ev.keycode == KEY_DOWN)) {
         open_dropdown();
         return true;
@@ -491,7 +491,7 @@ bool ListView::on_key(const KeyEvent &ev) {
         set_selected_index(n - 1);
         return true;
     }
-    if ((ev.keycode == KEY_ENTER || ev.keycode == KEY_SPACE) && selected_ >= 0) {
+    if ((ev.keycode == KEY_ENTER || ev.keycode == KEY_KPENTER || ev.keycode == KEY_SPACE) && selected_ >= 0) {
         if (on_activate) {
             on_activate(selected_);
         }
