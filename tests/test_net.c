@@ -157,6 +157,24 @@ static void test_http_url_and_headers(void) {
     assert(http_parse_url("ftp://example.org/a", &u) < 0);
     assert(http_parse_url("http:///bad", &u) < 0);
 
+    assert(http_parse_url("http://example.com?x=1", &u) == 0);
+    assert(strcmp(u.host, "example.com") == 0);
+    assert(strcmp(u.path, "/?x=1") == 0);
+
+    assert(http_parse_url("http://example.com/a#frag", &u) == 0);
+    assert(strcmp(u.host, "example.com") == 0);
+    assert(strcmp(u.path, "/a") == 0);
+
+    assert(http_parse_url("HTTP://example.com/", &u) == 0);
+    assert(u.is_https == 0);
+    assert(strcmp(u.host, "example.com") == 0);
+    assert(strcmp(u.path, "/") == 0);
+
+    assert(http_parse_url("HTTPS://EXAMPLE.org/path", &u) == 0);
+    assert(u.is_https == 1);
+    assert(strcmp(u.host, "EXAMPLE.org") == 0);
+    assert(strcmp(u.path, "/path") == 0);
+
     const char *hdr =
         "HTTP/1.1 200 OK\r\n"
         "Content-Length: 17\r\n"
