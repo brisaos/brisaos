@@ -15,11 +15,11 @@ int http_parse_url(const char *url, struct http_url *out) {
     memset(out, 0, sizeof(*out));
 
     const char *p = NULL;
-    if (strncmp(url, "http://", 7) == 0) {
+    if (strncasecmp(url, "http://", 7) == 0) {
         out->is_https = 0;
         snprintf(out->port, sizeof(out->port), "80");
         p = url + 7;
-    } else if (strncmp(url, "https://", 8) == 0) {
+    } else if (strncasecmp(url, "https://", 8) == 0) {
         out->is_https = 1;
         snprintf(out->port, sizeof(out->port), "443");
         p = url + 8;
@@ -31,8 +31,14 @@ int http_parse_url(const char *url, struct http_url *out) {
         return -1;
     }
 
-    const char *slash = strchr(p, '/');
-    const char *host_end = slash ? slash : p + strlen(p);
+    const char *frag = strchr(p, '#');
+    const char *host_end = p + strlen(p);
+    for (const char *c = p; *c != '\0'; c++) {
+        if (*c == '/' || *c == '?' || *c == '#') {
+            host_end = c;
+            break;
+        }
+    }
     size_t auth_len = (size_t)(host_end - p);
     if (auth_len == 0 || auth_len >= sizeof(out->host)) {
         return -1;
@@ -83,11 +89,21 @@ int http_parse_url(const char *url, struct http_url *out) {
         snprintf(out->host, sizeof(out->host), "%s", auth);
     }
 
-    if (slash && *slash != '\0') {
-        if (strlen(slash) >= sizeof(out->path)) {
+    if (*host_end == '/') {
+        size_t plen = frag ? (size_t)(frag - host_end) : strlen(host_end);
+        if (plen == 0 || plen >= sizeof(out->path)) {
             return -1;
         }
-        snprintf(out->path, sizeof(out->path), "%s", slash);
+        memcpy(out->path, host_end, plen);
+        out->path[plen] = '\0';
+    } else if (*host_end == '?') {
+        size_t qlen = frag ? (size_t)(frag - host_end) : strlen(host_end);
+        if (qlen + 1 >= sizeof(out->path)) {
+            return -1;
+        }
+        out->path[0] = '/';
+        memcpy(out->path + 1, host_end, qlen);
+        out->path[1 + qlen] = '\0';
     } else {
         snprintf(out->path, sizeof(out->path), "/");
     }
